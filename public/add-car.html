@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Add Car - Wheelr</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:#f5f7fb;
+min-height:100vh;
+display:flex;
+flex-direction:column;
+}
+
+/* NAVBAR */
+
+nav{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 60px;
+background:#07467C;
+color:white;
+}
+
+.logo{
+height:70px;
+width: 70px;
+border-radius: 20px;
+}
+
+.nav-links a{
+color:white;
+text-decoration:none;
+margin-left:25px;
+font-weight:500;
+}
+
+/* MAIN */
+
+.main{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* FORM CARD */
+
+.form-card{
+background:white;
+padding:40px;
+border-radius:12px;
+box-shadow:0 6px 20px rgba(0,0,0,0.08);
+width:360px;
+margin-top: 15px;
+margin-bottom: 15px;
+}
+
+.form-card h2{
+text-align:center;
+margin-bottom:25px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border-radius:6px;
+border:1px solid #ccc;
+font-family:'Poppins',sans-serif;
+}
+
+/* BUTTON */
+
+button{
+width:100%;
+padding:12px;
+background:#F27B1F;
+border:none;
+border-radius:6px;
+color:white;
+font-size:16px;
+cursor:pointer;
+font-family:'Poppins',sans-serif;
+}
+
+button:hover{
+background:#d96a16;
+}
+
+/* FOOTER */
+
+footer{
+background:#07467C;
+color:white;
+text-align:center;
+padding:15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav>
+
+<img src="img/Wheelr-Logo.jpg" class="logo">
+
+<div class="nav-links">
+<a href="buyer-dashboard.html">Browse Cars</a>
+<a href="seller-dashboard.html">Dashboard</a>
+<a href="#" onclick="logout()">Logout</a>
+</div>
+
+</nav>
+
+<div class="main">
+
+<div class="form-card">
+
+<h2>Add Your Car</h2>
+
+<form id="carForm">
+
+<input type="text" id="name" placeholder="Car Name" required>
+
+<input type="text" id="brand" placeholder="Brand" required>
+
+<input type="number" id="price" placeholder="Price" required>
+
+<input type="text" id="city" placeholder="City" required>
+
+<input type="file" id="image" name="image" required>
+
+<input type="text" id="vehicleNumber" placeholder="Vehicle Number" required>
+
+<input type="number" id="year" placeholder="Year (e.g. 2020)" required>
+
+<input type="number" id="kmsDriven" placeholder="KMs Driven" required>
+
+<button type="submit">Add Car</button>
+
+</form>
+
+</div>
+
+</div>
+
+<footer>
+Wheelr © 2026 | The Used Car Marketplace
+</footer>
+
+<script>
+
+const username = localStorage.getItem("username");
+
+document.getElementById("carForm").addEventListener("submit", function(e){
+
+e.preventDefault();
+
+// Create FormData to send text + file
+const formData = new FormData();
+
+formData.append("name", document.getElementById("name").value);
+formData.append("brand", document.getElementById("brand").value);
+formData.append("price", document.getElementById("price").value);
+formData.append("city", document.getElementById("city").value);
+formData.append("seller", username);
+formData.append("vehicleNumber", document.getElementById("vehicleNumber").value);
+formData.append("year", document.getElementById("year").value);
+formData.append("kmsDriven", document.getElementById("kmsDriven").value);
+// get image file
+const imageFile = document.getElementById("image").files[0];
+formData.append("image", imageFile);
+
+fetch("http://localhost:3000/add-car",{
+method:"POST",
+body: formData
+})
+.then(res => res.text())
+.then(data => {
+alert(data);
+window.location.href = "seller-dashboard.html";
+});
+
+});
+
+function logout(){
+localStorage.clear();
+window.location.href="login.html";
+}
+
+</script>
+
+</body>
+
+</html>

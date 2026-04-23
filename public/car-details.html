@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Car Details - Wheelr</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:#f5f7fb;
+min-height:100vh;
+display:flex;
+flex-direction:column;
+}
+
+/* NAVBAR */
+
+nav{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 60px;
+background:#07467C;
+color:white;
+}
+
+.logo{
+height:60px;
+border-radius:15px;
+}
+
+.nav-links a{
+color:white;
+text-decoration:none;
+margin-left:25px;
+font-weight:500;
+}
+
+/* PAGE TITLE */
+
+.page-title{
+text-align:center;
+margin:40px 0;
+font-size:32px;
+}
+
+/* CAR LAYOUT */
+
+.car-container{
+display:flex;
+gap:40px;
+justify-content:center;
+align-items:center;
+flex-wrap:wrap;
+padding:30px;
+}
+
+.car-image{
+width:450px;
+border-radius:12px;
+box-shadow:0 6px 20px rgba(0,0,0,0.08);
+}
+
+.car-info{
+background:white;
+padding:30px;
+border-radius:12px;
+box-shadow:0 6px 20px rgba(0,0,0,0.08);
+width:350px;
+}
+
+.car-info h2{
+margin-top:0;
+}
+
+.price{
+color:#F27B1F;
+font-size:22px;
+font-weight:600;
+margin:10px 0;
+}
+
+button{
+background:#07467C;
+color:white;
+border:none;
+padding:12px 18px;
+border-radius:6px;
+cursor:pointer;
+font-family:'Poppins',sans-serif;
+}
+
+button:hover{
+background:#06355f;
+}
+
+/* FOOTER */
+
+footer{
+background:#07467C;
+color:white;
+text-align:center;
+padding:15px;
+margin-top:auto;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav>
+
+<img src="img/Wheelr-Logo.jpg" class="logo">
+
+<div class="nav-links">
+<a href="buyer-dashboard.html">Browse Cars</a>
+<a href="#" onclick="logout()">Logout</a>
+</div>
+
+</nav>
+
+<h1 class="page-title">Car Details</h1>
+
+<div class="car-container">
+
+<img id="carImage" class="car-image">
+
+<div class="car-info">
+
+<h2 id="carName"></h2>
+
+<p><strong>Brand:</strong> <span id="carBrand"></span></p>
+
+<p class="price">₹<span id="carPrice"></span></p>
+
+<p><strong>City:</strong> <span id="carCity"></span></p>
+
+<p><strong>Seller:</strong> <span id="carSeller"></span></p>
+
+<p><strong>Year:</strong> <span id="carYear"></span></p>
+
+<p><strong>KMs Driven:</strong> <span id="carKms"></span></p>
+
+<p><strong>Vehicle No:</strong> <span id="carVehicle"></span></p>
+
+<br>
+
+<button onclick="contactSeller()">Contact Seller</button>
+
+</div>
+
+</div>
+
+<footer>
+Wheelr © 2026 | The Used Car Marketplace
+</footer>
+
+<script>
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+let currentCar;
+
+fetch("http://localhost:3000/cars")
+.then(res => res.json())
+.then(data => {
+
+currentCar = data.find(car => car._id === id);
+
+if(!currentCar){
+alert("Car not found");
+window.location.href="buyer-dashboard.html";
+return;
+}
+
+document.getElementById("carImage").src = "/uploads/" + currentCar.image;
+document.getElementById("carName").innerText = currentCar.name;
+document.getElementById("carBrand").innerText = currentCar.brand;
+document.getElementById("carPrice").innerText = currentCar.price;
+document.getElementById("carCity").innerText = currentCar.city;
+document.getElementById("carSeller").innerText = currentCar.seller;
+document.getElementById("carYear").innerText = currentCar.year;
+document.getElementById("carKms").innerText = currentCar.kmsDriven;
+document.getElementById("carVehicle").innerText = currentCar.vehicleNumber;
+
+});
+
+function contactSeller(){
+
+const buyer = localStorage.getItem("username");
+
+const phone = prompt("Enter your phone number");
+const message = prompt("Enter your message");
+
+const enquiry = {
+carId: currentCar._id,
+buyer: buyer,
+phone: phone,
+message: message
+};
+fetch("http://localhost:3000/contact-seller",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body: JSON.stringify(enquiry)
+})
+.then(res=>res.text())
+.then(data=>{
+alert(data);
+});
+
+}
+
+function logout(){
+localStorage.clear();
+window.location.href="login.html";
+}
+
+</script>
+
+</body>
+
+</html>
